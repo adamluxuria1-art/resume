@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+<title>Адам, AI-видео</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: жемчужный лист, слева серая колонка с портретом, из-за неё выходит красная полоса на всю ширину. Три экрана: резюме, проекты с живой схемой, предложение и контакты. Один светлый облик выбран намеренно. */
+:root{
+  --bg:#F7F6F3; --panel:#ECEBE7; --card:#FFFFFF; --ink:#111111; --mute:#5B5B57; --line:#C9C8C2;
+  --red:#C20A0A; --red-soft:#FF6B6B; --night:#0D0E10;
+  --head:'Manrope',Arial,sans-serif; --body:'Inter',Arial,sans-serif; --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--head);font-weight:800;text-wrap:balance}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mute{color:var(--mute)}
+.tag{display:inline-block;background:linear-gradient(180deg,#5A5A5A,#333);color:#fff;font:700 15px/1.2 var(--head);padding:8px 16px;border-radius:6px;box-shadow:0 5px 10px rgba(0,0,0,.22);margin-bottom:14px}
+.band{background:var(--red);color:#fff;box-shadow:0 0 0 100vmax var(--red);clip-path:inset(0 -100vmax)}
+.list{display:grid;gap:4px}
+.list p::before{content:"– "}
+.list .sub{padding-left:16px;color:var(--mute)}
+.list .sub::before{content:""}
+
+/* 1. resume */
+.hero .wrap{display:grid;grid-template-columns:84px 320px minmax(0,1fr);gap:0;align-items:stretch}
+.vstrip{background:#E3E2DD;box-shadow:6px 0 18px rgba(0,0,0,.12);position:relative;z-index:3;display:grid;place-items:center;padding:24px 0}
+.vstrip p{writing-mode:vertical-rl;transform:rotate(180deg);font:800 clamp(26px,2.8vw,36px)/1 var(--head);letter-spacing:0;text-transform:uppercase;white-space:nowrap}
+.side{position:relative;z-index:2;background:var(--panel);padding-top:72px;border-radius:0 0 44px 0;box-shadow:6px 0 18px rgba(0,0,0,.08)}
+.portrait{display:block;position:relative;width:100%;aspect-ratio:380/560;border:0;padding:0;background:#300;cursor:pointer;overflow:hidden}
+.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.portrait{touch-action:pan-y}
+.portrait canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s;-webkit-mask-image:radial-gradient(circle var(--r,100px) at var(--mx,50%) var(--my,38%),#000 0,rgba(0,0,0,.85) 22%,rgba(0,0,0,.5) 48%,rgba(0,0,0,.18) 74%,transparent 100%);mask-image:radial-gradient(circle var(--r,100px) at var(--mx,50%) var(--my,38%),#000 0,rgba(0,0,0,.85) 22%,rgba(0,0,0,.5) 48%,rgba(0,0,0,.18) 74%,transparent 100%)}
+.portrait.on canvas{opacity:1}
+.portrait .alt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s;-webkit-mask-image:radial-gradient(circle var(--r,200px) at var(--mx,50%) var(--my,38%),#000 0,#000 30%,rgba(0,0,0,.72) 46%,rgba(0,0,0,.32) 68%,rgba(0,0,0,.1) 86%,transparent 100%);mask-image:radial-gradient(circle var(--r,200px) at var(--mx,50%) var(--my,38%),#000 0,#000 30%,rgba(0,0,0,.72) 46%,rgba(0,0,0,.32) 68%,rgba(0,0,0,.1) 86%,transparent 100%)}
+.portrait.on .alt{opacity:1}
+.ringrow{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:24px;align-items:center}
+.stage{height:clamp(300px,36vw,440px);overflow:hidden;perspective:1300px;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none;--tw:clamp(104px,12.5vw,178px)}
+.stage:active{cursor:grabbing}
+.ring{position:relative;width:var(--tw);aspect-ratio:9/14;transform-style:preserve-3d;will-change:transform}
+.tile{position:absolute;inset:0;border-radius:10px;overflow:hidden;background:#1b1c20;box-shadow:0 10px 24px rgba(0,0,0,.22);transition:transform .28s ease;cursor:pointer}
+.tile:hover{--s:1.12;--z:26px}
+.tile.big{--s:1.2;--z:40px}
+.tile video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ringside h3{font-size:22px;line-height:1.15;margin-bottom:8px}
+.ringside .mute{margin-top:10px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:26px 0}
+.nums div{border-top:3px solid var(--ink);padding-top:12px}
+.nums b{display:block;font:800 clamp(30px,4vw,48px)/1 var(--head);color:var(--red);white-space:nowrap;margin-bottom:6px}
+.wfrow.two{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}
+.wfrow.two .wf canvas{aspect-ratio:2.2/1}
+.wfrow.two .wf p{font:400 14px/1.45 var(--body);color:#C9C8C2;letter-spacing:0}
+.hint{font:500 12px/1.3 var(--mono);color:var(--mute);padding:10px 24px 0;letter-spacing:.04em}
+.about{padding:20px 24px 40px}
+.about h3{font-size:19px;margin-bottom:8px}
+.about p{font-size:15.5px}
+.main{padding:26px 0 32px 24px;min-width:0;display:flex;flex-direction:column}
+.name{font-size:clamp(40px,5vw,60px);line-height:1.05;margin-bottom:22px}
+.bandrow{display:grid;grid-template-columns:2px minmax(0,1fr);gap:22px;align-items:center;padding:22px 0}
+.role{font:500 15px/1.3 var(--head);letter-spacing:.14em;text-transform:uppercase}
+.bandrow i{width:2px;align-self:stretch;background:#fff}
+.contacts{display:flex;flex-wrap:wrap;gap:8px 22px;padding:18px 0 22px}
+.contacts b{font-weight:600}
+.blocks{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--line);flex:1;font-size:15.5px}
+.blk{padding:26px 28px 26px 0;min-width:0}
+.blk:nth-child(even){padding-left:28px;border-left:2px solid var(--line)}
+.blk:nth-child(n+3){border-top:2px solid var(--line)}
+
+/* sections */
+section.s{padding-block:72px 0}
+.s h2{font-size:clamp(30px,4vw,46px);line-height:1.1;margin-bottom:18px}
+.s .band p{font:500 15px/1.3 var(--head);letter-spacing:.14em;text-transform:uppercase;padding:18px 0}
+.s .body{padding-top:28px}
+
+/* 2. projects */
+.wfrow{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.wf{background:var(--night);border-radius:14px;padding:14px;display:grid;gap:10px;min-width:0}
+.wf canvas{display:block;width:100%;aspect-ratio:2.4/1;border-radius:8px}
+.wf p{font:500 12px/1.4 var(--mono);color:#A9A8A2;letter-spacing:.03em}
+.wfside h3{font-size:24px;line-height:1.15;margin-bottom:8px}
+.facts{margin-top:12px;padding-top:10px;border-top:2px solid var(--red);color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:24px}
+.card{background:var(--card);border:1px solid #D6D4CD;border-radius:14px;padding:20px 22px}
+.card h3{font-size:22px;line-height:1.15;margin-bottom:8px}
+
+/* 3. offer */
+.duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:stretch}
+.rung{display:grid;grid-template-columns:44px minmax(0,1fr);gap:18px;padding:18px 0;border-top:1px solid var(--line)}
+.rung b{width:44px;height:44px;display:grid;place-items:center;background:var(--ink);color:var(--red-soft);font:800 18px var(--head);border-radius:8px}
+.rung h3{font-size:22px;line-height:1.15;margin-bottom:4px}
+.ink{background:var(--ink);color:var(--bg);border-radius:14px;padding:32px;display:grid;gap:10px;align-content:start}
+.ink .eb{font:600 14px var(--head);letter-spacing:.16em;text-transform:uppercase;color:var(--red-soft)}
+.ink .cta{font:800 24px/1.2 var(--head);margin:10px 0 4px}
+.ct{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--red-soft);font-weight:600;font-size:18px}
+.ct span{user-select:all}
+.ct button{border:1px solid #55575C;background:transparent;color:var(--bg);border-radius:99px;padding:4px 12px;font-size:13px;cursor:pointer}
+.ct button:hover{background:var(--bg);color:var(--ink)}
+.method{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:28px}
+.method div{border-top:3px solid var(--ink);padding-top:12px}
+.method h3{font-size:20px;margin-bottom:4px}
+footer{padding:56px 0 40px;font:500 12px var(--mono);color:var(--mute)}
+
+@media (max-width:860px){
+  .hero .wrap{grid-template-columns:1fr;gap:0}
+  .vstrip{display:block;padding:14px 16px;box-shadow:none;margin:0 -16px}
+  .vstrip p{writing-mode:horizontal-tb;transform:none;font-size:17px;white-space:normal;letter-spacing:.04em}
+  .main{padding:32px 0 0}
+  .side{max-width:340px;padding-top:32px}
+  .bandrow{grid-template-columns:1fr}.bandrow i{display:none}
+  .blocks{grid-template-columns:1fr}
+  .blk:nth-child(even){padding-left:0;border-left:0}
+  .blk:nth-child(n+2){border-top:2px solid var(--line)}
+  .wfrow,.wfrow.two,.duo,.cards,.method,.nums,.ringrow{grid-template-columns:1fr}
+  section.s{padding-top:56px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.portrait canvas{transition:none}}
+</style>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div class="vstrip" aria-hidden="true"><p>AI-видеопродюсер</p></div>
+    <div class="side">
+      <button class="portrait" id="portrait" type="button" aria-pressed="false" aria-label="Портрет Адама">
+        <img id="photo" src="adam.jpg" alt="">
+        <img id="alt" class="alt" alt="" aria-hidden="true">
+      </button>
+      <p class="hint" id="hint" hidden>наведите на фото и подвигайте курсором</p>
+      <div class="about">
+        <h3>Обо мне</h3>
+        <p>Делаю ИИ-ролики под ключ: от идеи и промпта до приёмки финала. Конвейер, на котором работаю, спроектировал и собрал сам. До ИИ много лет управлял командами и продавал, поэтому понимаю задачу бизнеса, а не только картинку.</p>
+      </div>
+    </div>
+    <div class="main">
+      <h1 class="name">Адам</h1>
+      <div class="band bandrow">
+        <i></i>
+        <p>7–10 роликов за 1,5 часа вместо 5–6 часов. Конвейер производства спроектировал и собрал сам.</p>
+      </div>
+      <div class="contacts">
+        <span>Работы: <b>instagram.com/ar.mamatov</b></span>
+        <span>Telegram: <b>@Art_Dayy</b></span>
+        <span>Email: <b>adamluxuria1@gmail.com</b></span>
+      </div>
+      <div class="blocks">
+        <div class="blk"><span class="tag">Опыт до ИИ</span>
+          <div class="list">
+            <p><b>12 лет</b> · ивенты, до арт-директора</p><p class="sub">тимлид: команда до 30 человек</p><p class="sub">бюджеты, подрядчики, события на 1000+</p><p><b>8 лет</b> · продажи и переговоры</p><p class="sub">Сбербанк, Cinema Park, Swim Rocket и др.</p>
+            <p><b>3–4 года</b> · свой швейный бизнес</p><p class="sub">полный цикл, договор на 12 млн ₽</p>
+          </div>
+        </div>
+        <div class="blk"><span class="tag">Навыки</span>
+          <div class="list">
+            <p>ИИ-ролики: от идеи до приёмки</p>
+            <p>Промпты для видео и изображений</p>
+            <p>Замена персонажей, адаптация трендов</p>
+            <p>Автоматизация производства контента</p>
+            <p>Менеджмент и тимлидинг, до 30 человек</p>
+            <p>Дизайн: графика и одежда</p>
+          </div>
+        </div>
+        <div class="blk"><span class="tag">Проекты</span>
+          <div class="list">
+            <p>Конвейер производства ИИ-видео</p>
+            <p>Мультиагентная система контента</p>
+            <p>ИИ-сервис расчёта материалов</p>
+            <p>Автоматизация строительной компании</p>
+          </div>
+        </div>
+        <div class="blk"><span class="tag">Инструменты</span>
+          <div class="list">
+            <p>Seedance, Kling: видео</p>
+            <p>Nano Banana, Gemini: изображения</p>
+            <p>Blender: 3D-сцены и вставки</p>
+            <p>n8n: конвейер производства роликов</p>
+            <p>Claude Code: сборка систем через ИИ</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="projects">
+  <div class="wrap">
+    <h2>Работы и проекты</h2>
+    <div class="band"><p>Простую задачу делаю сам · под сложную подключаю команду специалистов</p></div>
+    <div class="body">
+      <div class="ringrow">
+        <div class="stage" id="stage" aria-label="Кольцо из двенадцати роликов. Перетащите, чтобы повернуть">
+        <div class="ring" id="ring">
+          <div class="tile"><video muted loop playsinline preload="metadata" poster="clips/c01.jpg" src="clips/c01.mp4" aria-label="Никогда не сдавайся"></video></div>
+          <div class="tile"><video muted loop playsinline preload="metadata" poster="clips/c02.jpg" src="clips/c02.mp4" aria-label="Нокаут для манекена"></video></div>
+          <div class="tile"><video muted loop playsinline preload="metadata" poster="clips/c03.jpg" src="clips/c03.mp4" aria-label="Шопинг в Дубае по-королевски"></video></div>
+          <div class="tile"><video muted loop playsinline preload="metadata" poster="clips/c04.jpg" src="clips/c04.mp4" aria-label="Бью по лапам как профи"></video></div>
+          <div class="tile"><video muted loop playsinline preload="metadata" poster="clips/c05.jpg" src="clips/c05.mp4" aria-label="Не хочу уезжать из отпуска"></video></div>
+          <div class="tile"><video muted loop playsinline preload="metadata" poster="clips/c06.jpg" src="clips/c06.mp4" aria-label="Не убирай руки"></video></div>
+          <div class="tile"><video muted loop playsinline preload="metadata" poster="clips/c07.jpg" src="clips/c07.mp4" aria-label="Кровать размером с поле"></video></div>
+          <div class="tile"><video muted loop playsinline preload="metadata" poster="clips/c08.jpg" src="clips/c08.mp4" aria-label="Мой главный пассажир"></video></div>
+          <div class="tile"><video muted loop playsinline preload="metadata" poster="clips/c09.jpg" src="clips/c09.mp4" aria-label="Аригато"></video></div>
+          <div class="tile"><video muted loop playsinline preload="metadata" poster="clips/c10.jpg" src="clips/c10.mp4" aria-label="Кардио по дороге"></video></div>
+          <div class="tile"><video muted loop playsinline preload="metadata" poster="clips/c11.jpg" src="clips/c11.mp4" aria-label="Лежачий показ"></video></div>
+          <div class="tile"><video muted loop playsinline preload="metadata" poster="clips/c12.jpg" src="clips/c12.mp4" aria-label="Шпагат над самолётом"></video></div>
+        </div>
+        </div>
+        <div class="ringside card">
+          <span class="tag">12 роликов с платформы</span>
+          <h3 id="cap">Никогда не сдавайся</h3>
+          <p>Замена персонажей в трендовых роликах: сцена и движение сохраняются, герои новые.</p>
+          <p class="facts" id="ringhint">Ведите курсор вправо или влево: кольцо крутится в эту сторону. Ролик под курсором увеличивается.</p>
+          <p class="mute">Больше работ: <b>instagram.com/ar.mamatov</b></p>
+        </div>
+      </div>
+      <div class="nums">
+        <div><b>11</b><p>трендовых роликов опубликовано за первый месяц</p></div>
+        <div><b>7–10</b><p>роликов за 1,5 часа, раньше на это уходило 5–6 часов</p></div>
+        <div><b>10–15 мин</b><p>моего времени на один ролик</p></div>
+      </div>
+      <div class="wfrow two">
+        <div class="card"><span class="tag">AichiLab.ai · в штате</span><h3>Конвейер производства ИИ-видео</h3><p>Спроектировал и запустил: покадровый разбор референса, генерация промптов, контроль ИИ-агентом, дешёвый пробный образец, затем финал в полном качестве.</p><p class="facts">Раньше на 7–10 роликов уходило 5–6 часов, теперь не больше 1,5 часа.</p></div>
+        <div class="wf">
+          <canvas id="wf" role="img" aria-label="Схема устройства бота: вход, разбор, мозг, правила и память, проверки, инструменты, выход. По связям бегут световые импульсы"></canvas>
+          <p>Бот, который ведёт конвейер роликов: 60 модулей и 169 связей в 7 слоях, 59 файлов кода в работе. Схема собрана по коду, названия скрыты.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="offer">
+  <div class="wrap">
+    <h2>Чем могу быть полезен</h2>
+    <div class="band"><p>Конкретные навыки</p></div>
+    <div class="body">
+      <div class="duo">
+        <div>
+          <div class="rung"><b>1</b><div><h3>Замена персонажей в роликах</h3><p class="mute">Сцена и движение сохраняются, герои новые</p></div></div>
+          <div class="rung"><b>2</b><div><h3>Промпты для видео и изображений</h3><p class="mute">Seedance, Kling, Nano Banana, Gemini; 3D-вставки в Blender</p></div></div>
+          <div class="rung"><b>3</b><div><h3>Адаптация трендов</h3><p class="mute">Покадровый разбор референса, 10–15 минут моего времени на ролик</p></div></div>
+          <div class="rung"><b>4</b><div><h3>Конвейер производства</h3><p class="mute">7–10 роликов за 1,5 часа, пробный образец перед финалом</p></div></div>
+        </div>
+        <div class="ink">
+          <p class="eb">Что ищу</p>
+          <p>– Работа в ИИ-студии или продакшне</p>
+          <p>– Генерация видео и визуала для брендов</p>
+          <p>– Автоматизация контент-производства</p>
+<p>– Удалённо, русскоязычная компания</p>
+<p>– Английский: A2–B1</p>
+          <p class="cta">Буду рад обсудить вашу задачу</p>
+          <p class="ct"><span>@Art_Dayy</span><button type="button" data-copy="@Art_Dayy">Скопировать</button></p>
+          <p class="ct"><span>adamluxuria1@gmail.com</span><button type="button" data-copy="adamluxuria1@gmail.com">Скопировать</button></p>
+          <p class="ct"><span>instagram.com/ar.mamatov</span><button type="button" data-copy="instagram.com/ar.mamatov">Скопировать</button></p>
+        </div>
+      </div>
+      <div class="method">
+        <div><h3>Я</h3><p>Логика и архитектура, карта бизнес-процессов, приёмка результата</p></div>
+        <div><h3>ИИ-агенты</h3><p>Код и черновики решений по моим задачам</p></div>
+        <div><h3>Команда под проект</h3><p>Специалисты из разных областей: тесты, UX/UI, безопасность, motion</p></div>
+      </div>
+    </div>
+    <footer>Адам · 2026</footer>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 1. Фонарь на портрете: в круге вокруг курсора виден второй кадр ---------- */
+  (function(){
+    var box=document.getElementById('portrait'), alt=document.getElementById('alt'), hint=document.getElementById('hint'), on=false, ready=false, lastType='';
+    alt.onload=function(){ ready=true; hint.hidden=false; box.setAttribute('aria-label','Портрет Адама. Наведите или нажмите, чтобы включить эффект') };
+    alt.onerror=function(){ ready=false };
+    alt.src='robot.jpg';
+    function size(){ alt.style.setProperty('--r',Math.round(box.getBoundingClientRect().width*0.84)+'px') }
+    function place(e){ var r=box.getBoundingClientRect(); alt.style.setProperty('--mx',(e.clientX-r.left)+'px'); alt.style.setProperty('--my',(e.clientY-r.top)+'px') }
+    function start(){ if(!ready||on) return; size(); on=true; box.classList.add('on'); box.setAttribute('aria-pressed','true') }
+    function stop(){ if(!on) return; on=false; box.classList.remove('on'); box.setAttribute('aria-pressed','false') }
+    /* без курсора (телефон, планшет): второй слой сам время от времени проходит по фото диагональной волной; касание запускает волну сразу */
+    var auto=!(window.matchMedia && matchMedia('(hover: hover)').matches) && !reduce, b0=0, bx=0, by=0, ddx=0, ddy=0, nextAt=900, forced=null, tapX=0, tapY=0;
+    function autoTick(t){
+      requestAnimationFrame(autoTick);
+      if(!on){ start(); if(!on) return }
+      if(forced){ forced=null; if(!b0) nextAt=0 }
+      if(!b0 && t>nextAt) b0=t;
+      var m='none', show=false;
+      if(b0){ var p=(t-b0)/3600; if(p>=1){ b0=0; nextAt=t+1800+Math.random()*2600 } else {
+        /* диагональная волна: полоса идёт из левого верхнего угла в правый нижний, середина плотная, края полупрозрачные */
+        var c=-26+152*p, s=function(d){ return (c+d).toFixed(1)+'%' };
+        m='linear-gradient(118deg,transparent '+s(-24)+',rgba(0,0,0,.18) '+s(-17)+',rgba(0,0,0,.55) '+s(-10)+',#000 '+s(-4)+',#000 '+s(4)+',rgba(0,0,0,.55) '+s(10)+',rgba(0,0,0,.18) '+s(17)+',transparent '+s(24)+')'; show=true } }
+      if(show){ alt.style.webkitMaskImage=m; alt.style.maskImage=m }
+      alt.style.opacity=show?'1':'0';
+    }
+    if(auto){ alt.style.transition='none'; box.addEventListener('pointerdown',function(e){ var r=box.getBoundingClientRect(); tapX=e.clientX-r.left; tapY=e.clientY-r.top }); requestAnimationFrame(autoTick) }
+    box.addEventListener('pointerenter',function(e){ if(e.pointerType==='mouse'){ place(e); start() } });
+    box.addEventListener('pointermove',function(e){ if(on) place(e) });
+    box.addEventListener('pointerleave',function(e){ if(e.pointerType==='mouse') stop() });
+    box.addEventListener('pointerdown',function(e){ lastType=e.pointerType; if(e.pointerType!=='mouse') place(e) });
+    box.addEventListener('click',function(){ if(auto){ forced=[tapX,tapY]; b0=0; nextAt=0; return } if(lastType==='mouse') return; if(lastType===''){ alt.style.setProperty('--mx','50%'); alt.style.setProperty('--my','38%') } lastType=''; on?stop():start() });
+    box.addEventListener('keydown',function(e){ if(e.key==='Escape') stop() });
+    if(!(window.matchMedia && matchMedia('(hover: hover)').matches)) hint.textContent='нажмите на фото';
+  })();
+
+  /* ---------- 1б. 3D-кольцо из роликов ---------- */
+  (function(){
+    var stage=document.getElementById('stage'), ring=document.getElementById('ring'), cap=document.getElementById('cap');
+    var hover=null, over=false, curX=0, big=null, moved=0;
+    var tiles=Array.prototype.slice.call(ring.children), n=tiles.length, step=360/n, angle=0, vel=reduce?0:-9, drag=false, lastX=0, lastT=0, raf=0, visible=false, R=0, front=-1, idle=0;
+    function layout(){ var w=ring.offsetWidth||160; R=Math.round(w/2/Math.tan(Math.PI/n)+w*0.16);
+      tiles.forEach(function(t,i){ t.style.transform='rotateY('+(i*step)+'deg) translateZ(calc('+R+'px + var(--z,0px))) scale(var(--s,1))' }); render() }
+    function render(){
+      ring.style.transform='translateZ(-'+R+'px) rotateY('+angle+'deg)';
+      var best=-2, bi=0;
+      tiles.forEach(function(t,i){
+        var f=Math.cos((angle+i*step)*Math.PI/180), v=t.firstElementChild;
+        if(f>best){ best=f; bi=i }
+        t.style.opacity=f>0?(0.22+0.78*f).toFixed(2):'0.07';
+        t.style.pointerEvents=f>0.3?'auto':'none';
+        if(visible && f>0.25){ if(v.paused){ var p=v.play(); if(p&&p.catch) p.catch(function(){}) } } else if(!v.paused) v.pause();
+      });
+      if(hover) bi=tiles.indexOf(hover); else if(big) bi=tiles.indexOf(big);
+      if(bi!==front){ front=bi; cap.textContent=tiles[bi].firstElementChild.getAttribute('aria-label') }
+    }
+    function tick(t){
+      var dt=Math.min(60,t-(lastT||t)); lastT=t;
+      /* курсор над кольцом задаёт направление и скорость: справа от центра кольцо подаёт ролики справа, слева наоборот */
+      var target=-9;
+      if(over){ var sr=stage.getBoundingClientRect(), nx=(curX-(sr.left+sr.width/2))/(sr.width/2); nx=Math.max(-1,Math.min(1,nx));
+        target=Math.abs(nx)<0.1?-5*(nx<0?-1:1):-nx*46 }
+      if(big && !over) target=0;
+      if(!drag){ if(reduce && !over) target=0; idle+=dt; if(idle>250) vel+=(target-vel)*0.07; else vel*=0.95; angle+=vel*dt/1000 }
+      render(); raf=visible?requestAnimationFrame(tick):0;
+    }
+    stage.addEventListener('pointerdown',function(e){ drag=true; moved=0; lastX=e.clientX; vel=0; idle=0; });
+    stage.addEventListener('pointermove',function(e){ if(!drag) return; var dx=e.clientX-lastX; lastX=e.clientX; moved+=Math.abs(dx); angle+=dx*0.32; vel=dx*0.32*40; if(!raf) render() });
+    function up(){ drag=false; idle=0 }
+    stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',up); stage.addEventListener('pointerleave',function(){ up(); hover=null; over=false });
+    stage.addEventListener('pointerenter',function(e){ if(e.pointerType==='mouse'){ over=true; curX=e.clientX } });
+    stage.addEventListener('pointermove',function(e){ curX=e.clientX });
+    tiles.forEach(function(t){
+      t.addEventListener('pointerenter',function(e){ if(e.pointerType==='mouse'){ curX=e.clientX; hover=t } });
+      t.addEventListener('pointerleave',function(){ if(hover===t) hover=null });
+      t.addEventListener('click',function(){ if(moved>6) return; var was=t===big; if(big) big.classList.remove('big'); big=was?null:t; if(big) big.classList.add('big') });
+    });
+    if(!(window.matchMedia && matchMedia('(hover: hover)').matches)){ var rh=document.getElementById('ringhint'); if(rh) rh.textContent='Проведите пальцем по кольцу, чтобы повернуть. Нажмите на ролик, чтобы увеличить.' }
+    layout();
+    if('ResizeObserver' in window) new ResizeObserver(layout).observe(stage);
+    if('IntersectionObserver' in window) new IntersectionObserver(function(en){ visible=en[0].isIntersecting; if(visible){ if(!raf){ lastT=0; raf=requestAnimationFrame(tick) } } else render() },{threshold:0.1}).observe(stage);
+    else { visible=true; raf=requestAnimationFrame(tick) }
+  })();
+
+  /* ---------- 2. Схема с бегущими импульсами ---------- */
+  function flow(cvId,url,big){
+    var cv=document.getElementById(cvId); if(!cv) return;
+    var ctx=cv.getContext('2d'), data=null, W=0, H=0, dpr=1, base=null, P=[], out=[], pulses=[], flash={}, raf=0, last=0, spawnAt=0, visible=false;
+    var COL=['#F1EFEA','#FF4D4D','#8E8C85','#F2A6A6','#0D0E10'];
+    function pt(i){ return P[i] }
+    function layout(){
+      var r=cv.getBoundingClientRect(); dpr=Math.min(window.devicePixelRatio||1,2); W=r.width; H=r.height; if(!W||!H) return;
+      cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+      var pad=big?Math.max(26,W*0.05):Math.max(12,W*0.025); P=data.n.map(function(n){ return [pad+n[0]/1000*(W-2*pad), pad+n[1]/1000*(H-2*pad)] });
+      base=document.createElement('canvas'); base.width=cv.width; base.height=cv.height; var b=base.getContext('2d'); b.setTransform(dpr,0,0,dpr,0,0);
+      b.fillStyle='#0D0E10'; b.fillRect(0,0,W,H);
+      b.strokeStyle='rgba(255,255,255,0.13)'; b.lineWidth=1; b.beginPath();
+      data.e.forEach(function(e){ var a=P[e[0]], c=P[e[1]], mx=(a[0]+c[0])/2; b.moveTo(a[0],a[1]); b.lineTo(mx,a[1]); b.lineTo(mx,c[1]); b.lineTo(c[0],c[1]) });
+      b.stroke();
+      var s=big?Math.max(8,Math.min(15,W/56)):Math.max(3,Math.min(7,W/190));
+      data.n.forEach(function(n,i){ var p=P[i]; b.fillStyle=COL[n[2]]; b.fillRect(p[0]-s/2,p[1]-s/2,s,s); if(n[2]===4){ b.strokeStyle='#F1EFEA'; b.lineWidth=1; b.strokeRect(p[0]-s/2,p[1]-s/2,s,s) } });
+      if(data.l){ b.fillStyle='rgba(255,255,255,0.6)'; b.font='500 '+Math.max(10,Math.min(13,W/64))+'px "JetBrains Mono",monospace'; b.textBaseline='middle'; data.l.forEach(function(l){ var x=pad+l[0]/1000*(W-2*pad), y=l[1]<500?pad*0.42:H-pad*0.42; var tw=b.measureText(l[2]).width; b.fillText(l[2],Math.max(4,Math.min(W-tw-4,x-tw/2)),y) }) }
+      nodeSize=s; draw(0);
+    }
+    var nodeSize=5;
+    /* волна: импульс доходит до узла и разветвляется по всем его выходам, каждый узел за волну посещается один раз */
+    function launch(from,to,wave){
+      var a=P[from], c=P[to], mx=(a[0]+c[0])/2;
+      pulses.push({pts:[[a[0],a[1]],[mx,a[1]],[mx,c[1]],[c[0],c[1]]], len:Math.abs(mx-a[0])+Math.abs(c[1]-a[1])+Math.abs(c[0]-mx), pos:0, to:to, wave:wave, done:false});
+    }
+    function startWave(now){
+      var w={seen:{}};
+      data.t.forEach(function(t){ w.seen[t]=1; flash[t]=now });
+      data.t.forEach(function(t){ (out[t]||[]).forEach(function(n){ if(!w.seen[n]){ w.seen[n]=1; launch(t,n,w) } }) });
+    }
+    function at(p,d){
+      var acc=0;
+      for(var i=1;i<p.pts.length;i++){ var a=p.pts[i-1], b=p.pts[i], l=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]);
+        if(acc+l>=d){ var t=l?(d-acc)/l:0; return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t] } acc+=l }
+      return p.pts[p.pts.length-1];
+    }
+    function draw(now){
+      ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(base,0,0); ctx.setTransform(dpr,0,0,dpr,0,0);
+      for(var k in flash){ var f=flash[k], age=(now-f)/600; if(age>=1){ delete flash[k]; continue }
+        var p=P[k], rad=nodeSize*(1+2.2*age); ctx.strokeStyle='rgba(255,255,255,'+(0.9*(1-age))+')'; ctx.lineWidth=1.5; ctx.strokeRect(p[0]-rad/2,p[1]-rad/2,rad,rad);
+        ctx.fillStyle='rgba(255,255,255,'+(1-age)+')'; ctx.fillRect(p[0]-nodeSize/2,p[1]-nodeSize/2,nodeSize,nodeSize) }
+      var tail=Math.max(34,W*0.05);
+      ctx.fillStyle='rgba(255,90,90,0.35)';
+      pulses.forEach(function(p){
+        for(var j=6;j>=1;j--){ var dd=Math.min(p.pos,p.len)-j/6*tail; if(dd<0) continue; var q=at(p,dd); ctx.globalAlpha=1-j/7; ctx.beginPath(); ctx.arc(q[0],q[1],1.8,0,6.283); ctx.fill() }
+      });
+      ctx.globalAlpha=1; ctx.shadowColor='#FF3B3B'; ctx.shadowBlur=12; ctx.fillStyle='#FFFFFF';
+      pulses.forEach(function(p){ if(p.pos>p.len) return; var h=at(p,p.pos); ctx.beginPath(); ctx.arc(h[0],h[1],2.6,0,6.283); ctx.fill() });
+      ctx.shadowBlur=0;
+    }
+    function tick(now){
+      var dt=Math.min(50,now-(last||now)); last=now; var speed=Math.max(190,W*0.3), tail=Math.max(34,W*0.05), add=[];
+      if(now>spawnAt){ startWave(now); spawnAt=now+1700 }
+      pulses.forEach(function(p){
+        p.pos+=speed*dt/1000;
+        if(!p.done && p.pos>=p.len){ p.done=true; flash[p.to]=now;
+          (out[p.to]||[]).forEach(function(n){ if(!p.wave.seen[n] && pulses.length+add.length<320){ p.wave.seen[n]=1; add.push([p.to,n,p.wave]) } }) }
+      });
+      pulses=pulses.filter(function(p){ return p.pos<p.len+tail });
+      add.forEach(function(x){ launch(x[0],x[1],x[2]) });
+      draw(now);
+      raf=visible?requestAnimationFrame(tick):0;
+    }
+    function run(){ if(raf||reduce||!data||!base) return; last=0; raf=requestAnimationFrame(tick) }
+    fetch(url).then(function(r){ return r.json() }).then(function(d){
+      data=d; d.e.forEach(function(e){ (out[e[0]]=out[e[0]]||[]).push(e[1]) });
+      layout();
+      if('ResizeObserver' in window) new ResizeObserver(function(){ pulses=[]; layout() }).observe(cv);
+      if('IntersectionObserver' in window) new IntersectionObserver(function(en){ visible=en[0].isIntersecting; if(visible) run() },{threshold:0.15}).observe(cv);
+      else { visible=true; run() }
+    }).catch(function(){ ctx.fillStyle='#0D0E10'; ctx.fillRect(0,0,cv.width,cv.height) });
+  }
+  flow('wf','bot.json',true);
+
+  /* ---------- 3. Копирование контактов ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'),function(b){
+    b.addEventListener('click',function(){
+      var t=b.getAttribute('data-copy'), span=b.previousElementSibling;
+      function done(){ b.textContent='Скопировано'; setTimeout(function(){ b.textContent='Скопировать' },1500) }
+      function sel(){ var r=document.createRange(); r.selectNodeContents(span); var s=getSelection(); s.removeAllRanges(); s.addRange(r) }
+      try{ navigator.clipboard.writeText(t).then(done,sel) }catch(e){ sel() }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
